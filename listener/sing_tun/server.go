@@ -190,7 +190,15 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 		return it.Addr().Is6()
 	})
 	tunMTU := options.MTU
-	if tunMTU == 0 {
+	// But for iOS packetFlow, we must respect the PacketTunnelProvider limitation (usually 1500)
+	// Also disable GSO to ensure checksums are calculated by Core, as iOS TUN might not support offload
+	if runtime.GOOS == "ios" {
+		tunMTU = 1500
+		options.GSO = false
+		// Force TUN IP to match iOS assigned IP (198.18.0.1) to avoid rp_filter drops
+		prefix := netip.MustParsePrefix("198.18.0.1/30")
+		options.Inet4Address = []netip.Prefix{prefix}
+	} else if tunMTU == 0 {
 		tunMTU = 9000
 	}
 	var udpTimeout time.Duration
