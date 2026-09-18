@@ -26,21 +26,21 @@ func init() {
 }
 
 type Manager struct {
-	connections   xsync.Map[string, Tracker]
-	uploadTemp    atomic.Int64
-	downloadTemp  atomic.Int64
-	uploadBlip    atomic.Int64
-	downloadBlip  atomic.Int64
-	uploadTotal   atomic.Int64
-	downloadTotal atomic.Int64
+	connections        xsync.Map[string, Tracker]
+	uploadTemp         atomic.Int64
+	downloadTemp       atomic.Int64
+	uploadBlip         atomic.Int64
+	downloadBlip       atomic.Int64
+	uploadTotal        atomic.Int64
+	downloadTotal      atomic.Int64
 	proxyUploadTemp    atomic.Int64
 	proxyDownloadTemp  atomic.Int64
 	proxyUploadBlip    atomic.Int64
 	proxyDownloadBlip  atomic.Int64
 	proxyUploadTotal   atomic.Int64
 	proxyDownloadTotal atomic.Int64
-	pid           int32
-	memory        uint64
+	pid                int32
+	memory             uint64
 }
 
 func (m *Manager) Join(c Tracker) {
@@ -87,6 +87,10 @@ func (m *Manager) PushDownloaded(lastChain string, size int64) {
 
 func (m *Manager) Now() (up int64, down int64) {
 	return m.uploadBlip.Load(), m.downloadBlip.Load()
+}
+
+func (m *Manager) Total() (up, down int64) {
+	return m.uploadTotal.Load(), m.downloadTotal.Load()
 }
 
 func (m *Manager) Memory() uint64 {
