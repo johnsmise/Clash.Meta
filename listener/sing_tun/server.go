@@ -153,7 +153,8 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 		tunName = CalculateInterfaceName(InterfaceName)
 		options.Device = tunName
 	}
-	forwarderBindInterface := false
+	// NetworkExtension TCP forwarders must return traffic through their utun interface.
+	forwarderBindInterface := runtime.GOOS == "ios"
 	if options.FileDescriptor > 0 {
 		if tunnelName, err := getTunnelName(int32(options.FileDescriptor)); err == nil {
 			tunName = tunnelName // sing-tun must have the truth tun interface name even it from a fd
@@ -190,14 +191,11 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 		return it.Addr().Is6()
 	})
 	tunMTU := options.MTU
-	// But for iOS packetFlow, we must respect the PacketTunnelProvider limitation (usually 1500)
-	// Also disable GSO to ensure checksums are calculated by Core, as iOS TUN might not support offload
 	if runtime.GOOS == "ios" {
-		tunMTU = 1500
 		options.GSO = false
-		// Force TUN IP to match iOS assigned IP (198.18.0.1) to avoid rp_filter drops
-		prefix := netip.MustParsePrefix("198.18.0.1/30")
-		options.Inet4Address = []netip.Prefix{prefix}
+		if tunMTU == 0 {
+			tunMTU = 1500
+		}
 	} else if tunMTU == 0 {
 		tunMTU = 9000
 	}

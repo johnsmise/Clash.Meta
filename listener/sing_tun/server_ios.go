@@ -17,7 +17,7 @@ func SetIOSTunInterface(tunInterface unsafe.Pointer) {
 
 func tunNew(options tun.Options) (tun.Tun, error) {
 	if runtime.GOOS == "ios" && iosTunInterface != nil {
-		return newPacketFlowTun(iosTunInterface), nil
+		return newPacketFlowTun(iosTunInterface, options.MTU), nil
 	}
 	return tun.New(options)
 }

@@ -74,6 +74,9 @@ func (c *CacheFile) SelectedMap() map[string]string {
 }
 
 func (c *CacheFile) Close() error {
+	if c.DB == nil {
+		return nil
+	}
 	return c.DB.Close()
 }
 
